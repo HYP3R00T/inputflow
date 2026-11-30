@@ -1,6 +1,6 @@
 # GitHub repository files
 
-These files live under `.github/` and shape what contributors see on GitHub. After creating a repository from the template, use [Configure your GitHub repository](../../how-to/configure-github.md) to update the inherited settings.
+These files live under `.github/` and shape what contributors see on GitHub. See [Configure GitHub](../../how-to/configure-github.md) for Inputflow's repository settings.
 
 ## Issues and pull requests
 

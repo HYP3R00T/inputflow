@@ -1,6 +1,6 @@
 # CODEOWNERS
 
-`.github/CODEOWNERS` tells GitHub whom to request for review when a pull request changes owned files. The template ships one active rule, `* @HYP3R00T`, which assigns every path to the template maintainer when that account has write access. GitHub reads the file from the pull request's base branch. [GitHub's code owners documentation](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners)
+`.github/CODEOWNERS` tells GitHub whom to request for review when a pull request changes owned files. Inputflow uses one active rule, `* @HYP3R00T`, which assigns every path to the repository owner when that account has write access. GitHub reads the file from the pull request's base branch. [GitHub's code owners documentation](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners)
 
 ## Set owners for your repository
 

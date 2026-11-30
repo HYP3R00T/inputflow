@@ -1,6 +1,6 @@
 # Set up your environment
 
-After [creating and cloning your repository](create-a-project.md), choose **one** of the two paths below. Both use `mise.toml` to install the template's development tools.
+After [cloning Inputflow](create-a-project.md), choose **one** of the two paths below. Both use `mise.toml` to install the project's development tools.
 
 ## Use the Dev Container
 
@@ -10,7 +10,7 @@ You'll need Docker running on your computer, VS Code, and its [Dev Containers ex
 2. Open the Command Palette and select **Dev Containers: Reopen in Container**.
 3. Wait for the image to build and the setup command to finish, then open a new terminal in VS Code. Run your project commands in that terminal.
 
-The image includes mise and uv. On creation, `scripts/setup.sh` trusts the template's `mise.toml` and installs its declared tools. If the container fails to open, make sure Docker is running and use **Dev Containers: Show Container Log** to see whether the failure was in the image build or the setup command.
+The image includes mise and uv. On creation, `scripts/setup.sh` trusts the repository's `mise.toml` and installs its declared tools. If the container fails to open, make sure Docker is running and use **Dev Containers: Show Container Log** to see whether the failure was in the image build or the setup command.
 
 ## Use local tools
 
@@ -45,6 +45,6 @@ uv --version
 prek --version
 ```
 
-If the tools are installed but the commands are missing, reopen your terminal after configuring shell activation or try the `mise exec --` form. In an activated shell, the template's Bash entry hook can install Commitizen and install or replace the Git hooks. See [Enable commit hooks](../how-to/run-checks.md#enable-commit-hooks) for the manual setup.
+If the tools are installed but the commands are missing, reopen your terminal after configuring shell activation or try the `mise exec --` form. In an activated shell, the repository's Bash entry hook can install Commitizen and install or replace the Git hooks. See [Enable commit hooks](../how-to/run-checks.md#enable-commit-hooks) for the manual setup.
 
-Next, [initialize your Python project](initialize-python.md).
+When adding the first Python code, see [Initialize the Python project](initialize-python.md).

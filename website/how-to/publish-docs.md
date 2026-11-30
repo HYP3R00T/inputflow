@@ -11,7 +11,7 @@ The root `README.md` is the introduction people see on GitHub. Link from it to t
 
 1. Edit the Markdown under `website/`. Use relative links to other public pages, such as `../get-started/initialize-python.md`.
 2. Add new pages to `nav` in `zensical.toml` where readers would look for them. Update links when moving a page.
-3. In a new repository, update the site name, description, author, repository URL, and final site URL in `zensical.toml`. Update `edit_uri` if your default branch or documentation folder changes so **Edit this page** still opens the right file. Replace links specific to the original template when they no longer apply.
+3. Keep the site name, repository URL, and published URL in `zensical.toml` current. Update `edit_uri` if the default branch or documentation folder changes so **Edit this page** opens the right file.
 
 ## Preview locally
 

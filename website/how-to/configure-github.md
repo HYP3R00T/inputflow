@@ -1,12 +1,12 @@
 # Configure your GitHub repository
 
-After you've created your repository, adjust the files inherited from the template and decide which settings to enable on GitHub. You'll need permission to manage the repository for settings such as rulesets or Pages.
+Use this guide to maintain Inputflow's GitHub settings and contribution files. You'll need permission to manage the repository for settings such as rulesets or Pages.
 
 ## Update ownership and contribution files
 
-- Edit `.github/CODEOWNERS` and replace the inherited owner with a user or team that has write access to your repository. [Code owners](../reference/github/codeowners.md)
-- Update the issue forms and pull request template to match the project you are building. Choose the information you actually need from reporters and reviewers. [Issue templates](../reference/github/issue-templates.md) · [Pull request template](../reference/github/pull-request-template.md)
-- Review the inherited funding account and code of conduct contact before inviting contributors. [Funding](../reference/github/funding.md) · [Code of conduct](../reference/github/code-of-conduct.md)
+- Edit `.github/CODEOWNERS` and list a user or team that has write access to your repository. [Code owners](../reference/github/codeowners.md)
+- Update the issue forms and pull request template as the project evolves. Choose the information you actually need from reporters and reviewers. [Issue templates](../reference/github/issue-templates.md) · [Pull request template](../reference/github/pull-request-template.md)
+- Review the funding account and code of conduct contact before inviting contributors. [Funding](../reference/github/funding.md) · [Code of conduct](../reference/github/code-of-conduct.md)
 
 ## Set up checks and merge rules
 
@@ -16,4 +16,4 @@ After you've created your repository, adjust the files inherited from the templa
 
 ## Set up the documentation site
 
-Use **Settings → Pages** and choose **GitHub Actions** as the source if this repository will publish its docs. Update the site details and URL for your own project, then follow [Write and publish your docs](publish-docs.md).
+Use **Settings → Pages** and choose **GitHub Actions** as the source if this repository will publish its docs. Check the configured site URL, then follow [Write and publish your docs](publish-docs.md).

@@ -1,5 +1,5 @@
 {
-  "name": "python-project-template",
+  "name": "Inputflow",
   "build": {
     "context": ".",
     "dockerfile": "Dockerfile"

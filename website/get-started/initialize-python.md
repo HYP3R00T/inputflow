@@ -1,6 +1,6 @@
-# Initialize your Python project
+# Initialize the Python project
 
-The template starts with development tools and configuration. It has no Python source code or `pyproject.toml`. After [setting up your environment](development-environment.md), choose a layout and run the commands for that option from your repository root.
+Inputflow has development tooling and configuration. The repository has no Python source code or `pyproject.toml` yet. After [setting up your environment](development-environment.md), choose a layout and run the commands for that option from your repository root.
 
 ## Start with one application
 
@@ -45,7 +45,7 @@ uv records script metadata inside the file. See [Running scripts](https://docs.a
 
 ## Use a workspace for multiple packages
 
-A uv workspace lets an app and one or more libraries in the same repository share a lockfile. Start in a fresh template checkout so you can create a minimal root project and initialize the members beneath it.
+A uv workspace lets an app and one or more libraries in the same repository share a lockfile. Create a minimal root project and initialize the members beneath it.
 
 ```bash
 uv init --bare
@@ -59,6 +59,6 @@ uv adds the member paths to `[tool.uv.workspace]` in the root `pyproject.toml`. 
 
 ## Before your first pull request
 
-Check the project name and `requires-python` in the generated metadata. If uv generated a `.python-version` file, make sure it agrees with the version your team wants to develop against. Commit the project files and, for a project with a `pyproject.toml`, generate and commit `uv.lock` with `uv sync`. Then [make the project yours](customize-your-project.md) by updating the inherited names, links, and contact details.
+Check that the generated project name is `inputflow` and review `requires-python`. If uv generated a `.python-version` file, make sure it agrees with the version your team wants to develop against. Commit the project files and, for a project with a `pyproject.toml`, generate and commit `uv.lock` with `uv sync`. See [Maintain project metadata](customize-your-project.md) for naming conventions.
 
 See [Creating projects](https://docs.astral.sh/uv/concepts/projects/init/) for other layouts and build backends. Once you've initialized your project, [run the repository checks](../how-to/run-checks.md) and [add tests](../how-to/add-tests.md) when you have behavior to verify.

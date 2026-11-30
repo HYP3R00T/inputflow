@@ -1,6 +1,6 @@
 # Funding links
 
-`.github/FUNDING.yml` supplies the destinations behind GitHub's **Sponsor** button when sponsorships are enabled. The template sets `github: HYP3R00T`, which points to the original maintainer's GitHub Sponsors profile. [GitHub's funding configuration](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/displaying-a-sponsor-button-in-your-repository)
+`.github/FUNDING.yml` supplies the destinations behind GitHub's **Sponsor** button when sponsorships are enabled. Inputflow sets `github: HYP3R00T`, which points to the repository owner's GitHub Sponsors profile. [GitHub's funding configuration](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/displaying-a-sponsor-button-in-your-repository)
 
 ## Choose where the button leads
 

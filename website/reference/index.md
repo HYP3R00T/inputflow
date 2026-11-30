@@ -7,4 +7,4 @@ Find the file or tool you need to understand, then follow the guide for the task
 - [Git settings](git/index.md) explains which files Git ignores and what it does with line endings and diffs.
 - [GitHub repository files](github/index.md) covers issue forms, the pull request template, code owners, the code of conduct, and funding.
 
-The template is released under the [MIT License](https://github.com/HYP3R00T/python-project-template/blob/main/LICENSE).
+Inputflow is released under the [MIT License](https://github.com/HYP3R00T/inputflow/blob/main/LICENSE).

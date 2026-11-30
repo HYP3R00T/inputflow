@@ -1,6 +1,6 @@
 # Add tests
 
-The template's CI runs repository checks. Add a test runner and a separate CI step when your project is ready to test its behavior.
+Inputflow's CI runs repository checks. Add a test runner and a separate CI step when the project has behavior to test.
 
 ## Run your tests locally
 
