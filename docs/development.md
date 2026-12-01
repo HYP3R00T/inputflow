@@ -30,7 +30,7 @@ The mise shell-entry hook can install Commitizen and install or replace local Gi
 
 - Preview the public site with `mise run docs`.
 - Build the public site locally with `uvx zensical build --clean`. This regenerates the site output. Previewing or building can fetch Zensical.
-- Once Inputflow has a Python manifest and lockfile, use `uv sync --locked` to set up the environment from the lockfile. Use `mise run sync` for an intentional dependency upgrade that can rewrite the lockfile.
+- Use `uv sync --locked` to set up the Python environment from the lockfile. Use `mise run sync` for an intentional dependency upgrade that can rewrite the lockfile.
 
 ## Checks by file type
 
@@ -52,7 +52,7 @@ Run `prek run check-yaml --files <paths>` to validate YAML syntax.
 
 ### Python
 
-Run `ruff check .` for lint, `ruff format --check .` for formatting, and `ty check` for types when Python files are added. The configured Ruff hooks can rewrite files. Inputflow has no committed Python package, test suite, or pytest CI job.
+Run `ruff check .` for lint, `ruff format --check .` for formatting, and `ty check` for types. The configured Ruff hooks can rewrite files. Inputflow has no test suite or pytest CI job yet.
 
 ### Shell scripts
 
