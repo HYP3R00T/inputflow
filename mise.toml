@@ -22,6 +22,11 @@ _.file = ".env"  # for sensitive data
 [shell_alias]
 pya = "source ./.venv/bin/activate"
 
+[tasks.demo]
+run = "uv run --project examples --locked inputflow-examples"
+description = "Open the InputFlow demo menu"
+raw = true
+
 [tasks.docs]
 run = "uvx zensical serve"
 description = "Serve the documentation locally"

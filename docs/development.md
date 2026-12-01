@@ -32,6 +32,12 @@ The mise shell-entry hook can install Commitizen and install or replace local Gi
 - Build the public site locally with `uvx zensical build --clean`. This regenerates the site output. Previewing or building can fetch Zensical.
 - Use `uv sync --locked` to set up the Python environment from the lockfile. Use `mise run sync` for an intentional dependency upgrade that can rewrite the lockfile.
 
+## Demo project
+
+Run `mise run demo` from the repository root to open the demo menu. The project has its own environment and lockfile and imports the local InputFlow package as an editable dependency.
+
+Add demos to the `DEMOS` menu in [the examples package](../examples/src/inputflow_examples/__init__.py). Each demo should exercise InputFlow through its public API.
+
 ## Checks by file type
 
 ### Markdown
