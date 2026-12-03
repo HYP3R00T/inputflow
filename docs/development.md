@@ -58,7 +58,9 @@ Run `prek run check-yaml --files <paths>` to validate YAML syntax.
 
 ### Python
 
-Run `ruff check .` for lint, `ruff format --check .` for formatting, and `ty check` for types. The configured Ruff hooks can rewrite files. Inputflow has no test suite or pytest CI job yet.
+Run `ruff check .` for lint, `ruff format --check .` for formatting, and `ty check` for types. The configured Ruff hooks can rewrite files.
+
+Run the standard-library tests with `uv run --locked python -m unittest discover -s tests`.
 
 ### Shell scripts
 

@@ -3,14 +3,41 @@
 from argparse import ArgumentParser
 from collections.abc import Callable
 
-from inputflow import hello
+from inputflow import Choice, PromptCancelled, Session, hello
 
 
 def _check_installation() -> None:
     print(hello())
 
 
-DEMOS: tuple[tuple[str, Callable[[], None]], ...] = (("Check the InputFlow installation", _check_installation),)
+def _feature_picker() -> None:
+    ui = Session()
+    choices = [Choice(f"Feature {index}", index) for index in range(1, 101)]
+    try:
+        selected = ui.choose_many(
+            "Enable features", choices, selected=[2], keys={"toggle_selection": "s"}, style={"focus": "bold ansiyellow"}
+        )
+    except PromptCancelled:
+        return
+    print(f"Selected features: {selected}")
+
+
+def _setup() -> None:
+    ui = Session()
+    try:
+        name = ui.text("Project name", validate=lambda value: None if value.strip() else "Enter a project name.")
+        target = ui.choose("Deployment target", [Choice("Development", "dev"), Choice("Production", "prod")])
+        features = ui.choose_many("Enable features", [Choice("Metrics", "metrics"), Choice("Backups", "backup")])
+    except PromptCancelled:
+        return
+    print(f"{name} → {target}. Features: {features}")
+
+
+DEMOS: tuple[tuple[str, Callable[[], None]], ...] = (
+    ("Check the InputFlow installation", _check_installation),
+    ("Choose features", _feature_picker),
+    ("Run setup", _setup),
+)
 
 
 def main() -> int:

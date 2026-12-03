@@ -5,7 +5,7 @@ description = "Interactive terminal prompts, pickers, and progress displays for 
 readme = "README.md"
 requires-python = ">=3.14"
 authors = [{ name = "hyperoot", email = "hyperoot.tech@proton.me" }]
-dependencies = []
+dependencies = ["prompt-toolkit>=3.0.52,<4"]
 
 [build-system]
 requires = ["uv_build>=0.13.10,<0.14.0"]
