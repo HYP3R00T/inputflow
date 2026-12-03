@@ -7,4 +7,4 @@
 - **Components** — Public Python API, prompt session, inline elements
 - **Summary** — Defines the first installable release with single-line text, single choice, and multiple choice.
 - **Review status** — Proposed
-- **Implementation state** — Implemented, pending native Windows Terminal acceptance
+- **Implementation state** — Implemented

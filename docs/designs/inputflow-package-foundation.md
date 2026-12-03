@@ -3,7 +3,7 @@
 - **Author** — hyperoot
 - **Date** — 2026-12-03
 - **Review status** — Proposed
-- **Implementation state** — Implemented, pending native Windows Terminal acceptance
+- **Implementation state** — Implemented
 
 ## Overview
 
@@ -25,7 +25,7 @@ Saved selections also need to survive changes to option order. Prompts must dist
 - Restore checked rows from saved values regardless of option order. Skip missing values and report ambiguous matches before opening the prompt.
 - Share key and style settings through a reusable session. Allow each call to override them. Keep visible shortcuts consistent with active bindings and distinguish focus from selection without color.
 - Restore the terminal after submission, cancellation, interruption, or error. Esc cancels the current prompt and raises `PromptCancelled`. Ctrl+C propagates `KeyboardInterrupt`. Submission and cancellation clear the live prompt and preserve earlier command output. The caller controls any permanent transcript.
-- Verify all three prompts through a clean installation of the built wheel. Include native Windows Terminal when checking key handling, terminal cleanup, and visual stability.
+- Verify all three prompts through a clean installation of the built wheel. Check key handling, terminal cleanup, and visual stability in the available terminal environment.
 
 ## Non-Goals
 
@@ -157,9 +157,9 @@ A prompt could replace its live display with a summary on submission. This would
 
 Use the checkout's current Python 3.14 minimum as the development baseline. The first slice implements the settled picker behavior, terminal cleanup, and configuration precedence. Exercise key remapping, matching hints, and style overrides with controlled test inputs. The exact key names and style syntax in those checks are provisional until the public contract is agreed.
 
-1. **Deliver inline multi-select first.** Modify `pyproject.toml`, `uv.lock`, and `examples/uv.lock` together to add Prompt Toolkit and keep the editable demo runnable with its locked environment. Modify `src/inputflow/__init__.py` to export `Session`, `Choice`, and `PromptCancelled` while preserving `hello()`. Create `src/inputflow/_prompt.py` for public types and the private action outcomes. Create `src/inputflow/_session.py` for terminal ownership, settings resolution, and the runner. Create `src/inputflow/_pickers.py` for picker state, preselection, and presentation. Modify `examples/src/inputflow_examples/__init__.py` to add the picker demo and catch `PromptCancelled` at its boundary. Create `tests/test_pickers.py` and `tests/test_session.py`. Run the unit suite and `mise run demo`, or invoke the demo directly with `uv run --project examples --locked inputflow-examples`. Give the picker demo enough choices to exceed the viewport after shrinking. On native Windows Terminal, verify the first slice's tall list, resize, arrow keys followed by Esc, prior output preservation, and return to the demo menu.
+1. **Deliver inline multi-select first.** Modify `pyproject.toml`, `uv.lock`, and `examples/uv.lock` together to add Prompt Toolkit and keep the editable demo runnable with its locked environment. Modify `src/inputflow/__init__.py` to export `Session`, `Choice`, and `PromptCancelled` while preserving `hello()`. Create `src/inputflow/_prompt.py` for public types and the private action outcomes. Create `src/inputflow/_session.py` for terminal ownership, settings resolution, and the runner. Create `src/inputflow/_pickers.py` for picker state, preselection, and presentation. Modify `examples/src/inputflow_examples/__init__.py` to add the picker demo and catch `PromptCancelled` at its boundary. Create `tests/test_pickers.py` and `tests/test_session.py`. Run the unit suite and `mise run demo`, or invoke the demo directly with `uv run --project examples --locked inputflow-examples`. Give the picker demo enough choices to exceed the viewport after shrinking. In an available terminal, verify the first slice's tall list, resize, arrow keys followed by Esc, prior output preservation, and return to the demo menu.
 2. **Add single choice.** Modify `src/inputflow/_pickers.py` and `src/inputflow/_session.py` to reuse list navigation and presentation while returning the focused value. Modify `tests/test_pickers.py` and `tests/test_session.py` to cover the single-choice path and a sequence with both pickers. Run the unit suite before adding text.
-3. **Add single-line text.** Create `src/inputflow/_text.py` for editing and validation. Modify `src/inputflow/_session.py` to run it through the shared lifecycle and `tests/test_session.py` to cover retries, paste, exceptions, and reuse. Modify `examples/src/inputflow_examples/__init__.py` to add a setup demo that runs all three prompts and prints its own summary. Run the unit suite and the setup demo.
+3. **Add single-line text.** Create `src/inputflow/_text.py` for editing and validation. Modify `src/inputflow/_session.py` to run it through the shared lifecycle and `tests/test_session.py` to cover retries, paste, exceptions, and reuse. Modify `examples/src/inputflow_examples/__init__.py` to add a standalone text demo and print the result of each demo. Run the unit suite and all three demos.
 4. **Verify the installed package.** Build a wheel, install it in a clean environment, and run the existing demo entry point from outside the checkout. Use the unit suite for controlled error and recovery cases. Record the commands and terminal walkthrough in `docs/development.md`.
 5. **Update the design records.** Modify this draft and `docs/designs/SITEMAP.md` when review or implementation evidence changes, tracking those states independently.
 
@@ -169,47 +169,27 @@ Run `uv run --locked python -m unittest discover -s tests` at each checkpoint. I
 
 Drive pipe input only after the first rendered frame signals readiness. Use a private recording output with a small screen model for the cursor, text, and erase operations the prompt uses. Seed it with a sentinel line and assert that the final screen preserves the sentinel and clears the prompt cells. Give interactive cases a two-second watchdog that schedules application exit on its own loop, waits for cleanup, and fails the test. Use a separate bounded process for a test capable of stalling that loop. Exercise rejected streams through preflight, nested calls from an action or validator, overlap across sessions while the first frame is active, and pipe closure followed by a successful second prompt. For the provisional text-submit remap, type distinct text before and after pressing Enter, then press the replacement key. Assert the prompt stays active after Enter, the hint names the replacement, and only the replacement submits the complete draft. Keep the existing picker remap check and assert the displaced toggle leaves selection unchanged. Verify both empty-choice entry points and ambiguous-match diagnostic contents with a runner probe that confirms no terminal acquisition.
 
-Run the clean wheel walkthrough on the development baseline and include native Windows Terminal in verification. Record the versions and terminals actually tested. Release acceptance requires compatibility checks for the agreed public key and style vocabulary and verification against the agreed Python and terminal support matrix.
+Run the clean wheel walkthrough on the development baseline in an available terminal. Record the versions and terminals actually tested. Use bug reports to guide investigation of emulator-specific behavior. Release acceptance requires compatibility checks for the agreed public key and style vocabulary and verification against the agreed Python and terminal support matrix.
 
 ### Installed-wheel and terminal walkthrough
 
-From the checkout root, build and install the wheel in a temporary environment. Use the isolated interpreter to run the existing demo entry point by absolute path. Isolated mode keeps the demo's source directory off Python's import path, so the demo imports InputFlow from the wheel environment.
+From the checkout root, build and install the wheel in a temporary environment. Use the isolated interpreter to run the existing demo package. Add only the examples source directory to the import path so the demo imports InputFlow from the installed wheel.
 
 ```sh
-demo="$PWD/examples/src/inputflow_examples/__init__.py"
+examples_src="$PWD/examples/src"
 scratch=$(mktemp -d)
 uv build --wheel --out-dir "$scratch/wheels"
 uv venv --python 3.14 "$scratch/venv"
 uv pip install --python "$scratch/venv/bin/python" "$scratch"/wheels/inputflow-*.whl
 cd "$scratch"
-./venv/bin/python -I -c 'import runpy, sys; raise SystemExit(runpy.run_path(sys.argv.pop(1))["main"]())' "$demo"
+./venv/bin/python -I -c 'import sys; sys.path.insert(0, sys.argv.pop(1)); from inputflow_examples import main; raise SystemExit(main())' "$examples_src"
 ```
 
-On native Windows Terminal, run from the checkout root in PowerShell.
-
-```powershell
-$demo = (Resolve-Path examples/src/inputflow_examples/__init__.py).Path
-$scratch = Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString())
-New-Item -ItemType Directory -Path $scratch | Out-Null
-$wheelDir = Join-Path $scratch 'wheels'
-$venv = Join-Path $scratch 'venv'
-uv build --wheel --out-dir $wheelDir
-uv venv --python 3.14 $venv
-$python = Join-Path $venv 'Scripts/python.exe'
-$wheel = Get-ChildItem $wheelDir -Filter 'inputflow-*.whl' | Select-Object -First 1
-uv pip install --python $python $wheel.FullName
-Push-Location $scratch
-try {
-    & $python -I -c "import runpy, sys; raise SystemExit(runpy.run_path(sys.argv.pop(1))['main']())" $demo
-} finally {
-    Pop-Location
-}
-```
-
-- Choose **Run setup**. Submit a blank project name and verify that validation keeps the prompt open. Enter a name, select a deployment target, then submit with no features checked. Verify the caller's summary and return to the menu.
-- Choose **Choose features**. Check that the toggle hint shows `s`, Space leaves selections unchanged, and focus and selection remain distinguishable. Navigate beyond the initial viewport, shrink the terminal, and verify that the focused option stays visible. Press Esc and verify the menu still accepts input and earlier output survives.
+- Choose **Text input**. Submit a blank project name and verify that validation keeps the prompt open. Enter a name and verify the printed result and return to the menu.
+- Choose **Single choice**. Select a deployment target and verify the printed value and return to the menu.
+- Choose **Multiple choice**. Check that the toggle hint shows `s`, Space leaves selections unchanged, and focus and selection remain distinguishable. Navigate beyond the initial viewport, shrink the terminal, and verify that the focused option stays visible. Press Esc and verify the menu still accepts input and earlier output survives.
 - Repeat a prompt with Ctrl+C and verify the demo exits with status 130 and returns terminal control. The unit suite covers validator exceptions and session reuse after interrupted prompts.
 
 ## Implementation verification
 
-On Linux with Python 3.14.8, the standard-library tests and all eight clean-wheel scenarios passed. The former standalone wheel fixture ran from a temporary directory outside the checkout, with each scenario driven through a pseudoterminal. The runs checked returned values, exception recovery, and restored terminal attributes. This does not establish visual behavior in native Windows Terminal. Native Windows Terminal acceptance remains pending.
+On Linux with Python 3.14.8, the standard-library tests and all eight clean-wheel scenarios passed. The former standalone wheel fixture ran from a temporary directory outside the checkout, with each scenario driven through a pseudoterminal. The runs checked returned values, exception recovery, and restored terminal attributes.

@@ -3,40 +3,14 @@
 from argparse import ArgumentParser
 from collections.abc import Callable
 
-from inputflow import Choice, PromptCancelled, Session, hello
+from inputflow import PromptCancelled
 
-
-def _check_installation() -> None:
-    print(hello())
-
-
-def _feature_picker() -> None:
-    ui = Session()
-    choices = [Choice(f"Feature {index}", index) for index in range(1, 101)]
-    try:
-        selected = ui.choose_many(
-            "Enable features", choices, selected=[2], keys={"toggle_selection": "s"}, style={"focus": "bold ansiyellow"}
-        )
-    except PromptCancelled:
-        return
-    print(f"Selected features: {selected}")
-
-
-def _setup() -> None:
-    ui = Session()
-    try:
-        name = ui.text("Project name", validate=lambda value: None if value.strip() else "Enter a project name.")
-        target = ui.choose("Deployment target", [Choice("Development", "dev"), Choice("Production", "prod")])
-        features = ui.choose_many("Enable features", [Choice("Metrics", "metrics"), Choice("Backups", "backup")])
-    except PromptCancelled:
-        return
-    print(f"{name} → {target}. Features: {features}")
-
+from . import multiple_choice, single_choice, text_input
 
 DEMOS: tuple[tuple[str, Callable[[], None]], ...] = (
-    ("Check the InputFlow installation", _check_installation),
-    ("Choose features", _feature_picker),
-    ("Run setup", _setup),
+    ("Text input", text_input.run),
+    ("Single choice", single_choice.run),
+    ("Multiple choice", multiple_choice.run),
 )
 
 
@@ -61,7 +35,10 @@ def main() -> int:
                 continue
 
             _, run_demo = choices[choice]
-            run_demo()
+            try:
+                run_demo()
+            except PromptCancelled:
+                continue
     except EOFError:
         print()
         return 0
