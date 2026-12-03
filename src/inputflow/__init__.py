@@ -1,8 +1,4 @@
-from ._prompt import Choice, PromptCancelled
 from ._session import Session
+from ._types import Choice, PromptCancelled
 
-__all__ = ["Choice", "PromptCancelled", "Session", "hello"]
-
-
-def hello() -> str:
-    return "Hello from inputflow!"
+__all__ = ["Choice", "PromptCancelled", "Session"]

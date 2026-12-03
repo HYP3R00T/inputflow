@@ -4,7 +4,9 @@ from prompt_toolkit.formatted_text import StyleAndTextTuples
 from prompt_toolkit.layout import HSplit, Layout, Window
 from prompt_toolkit.layout.controls import FormattedTextControl
 
-from ._prompt import Choice, Continue, Submit, plain
+from .._presentation.layout import plain
+from .._prompt import Continue, Submit
+from .._types import Choice
 
 
 def preselect[T](choices: Sequence[Choice[T]], selected: Sequence[T]) -> set[int]:

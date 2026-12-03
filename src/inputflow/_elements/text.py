@@ -9,7 +9,8 @@ from prompt_toolkit.keys import Keys
 from prompt_toolkit.layout import HSplit, Layout, Window
 from prompt_toolkit.layout.controls import BufferControl, FormattedTextControl
 
-from ._prompt import Continue, Submit, plain
+from .._presentation.layout import plain
+from .._prompt import Continue, Submit
 
 
 class Text:

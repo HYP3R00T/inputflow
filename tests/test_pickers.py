@@ -2,7 +2,7 @@ import unittest
 from unittest.mock import patch
 
 from inputflow import Choice, Session
-from inputflow._pickers import preselect
+from inputflow._elements.pickers import preselect
 
 
 class PickerTests(unittest.TestCase):
@@ -12,7 +12,7 @@ class PickerTests(unittest.TestCase):
 
     def test_invalid_choices_fail_before_opening(self):
         session = Session()
-        with patch("inputflow._session._run") as run:
+        with patch("inputflow._session.run") as run:
             for prompt in (session.choose, session.choose_many):
                 with self.assertRaisesRegex(ValueError, "at least one"):
                     prompt("Pick", [])

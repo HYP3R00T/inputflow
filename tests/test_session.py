@@ -8,7 +8,7 @@ from prompt_toolkit.input import create_pipe_input
 from prompt_toolkit.output import DummyOutput
 
 from inputflow import Choice, PromptCancelled, Session
-from inputflow._session import _run
+from inputflow._terminal.runner import run
 
 
 class RecordingOutput(DummyOutput):
@@ -85,7 +85,10 @@ class SessionTests(unittest.TestCase):
 
             with (
                 patch.object(Application, "run", start),
-                patch("inputflow._session._run", side_effect=lambda *args: _run(*args, input=pipe, output=output)),
+                patch(
+                    "inputflow._session.run",
+                    side_effect=lambda *args, **kwargs: run(*args, **kwargs, input=pipe, output=output),
+                ),
             ):
                 try:
                     result = prompt()
