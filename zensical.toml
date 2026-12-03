@@ -12,66 +12,6 @@ docs_dir = "website"
 # Keep section names and page order explicit. Most page titles come from Markdown.
 nav = [
   { Home = "index.md" },
-  { "Get started" = [
-    "get-started/create-a-project.md",
-    "get-started/development-environment.md",
-    "get-started/initialize-python.md",
-    "get-started/customize-your-project.md",
-  ] },
-  { Guides = [
-    "how-to/run-checks.md",
-    "how-to/format-and-lint.md",
-    "how-to/manage-python-dependencies.md",
-    "how-to/add-tests.md",
-    "how-to/open-a-pull-request.md",
-    "how-to/work-with-coding-agents.md",
-    { "Configure GitHub" = "how-to/configure-github.md" },
-    "how-to/publish-docs.md",
-  ] },
-  { Reference = [
-    "reference/index.md",
-    { "Development tools" = [
-      "reference/tools/index.md",
-      "reference/tools/dev-container.md",
-      "reference/tools/mise.md",
-      "reference/tools/uv.md",
-      "reference/tools/editorconfig.md",
-      "reference/tools/ruff.md",
-      "reference/tools/ty.md",
-      "reference/tools/rumdl.md",
-      "reference/tools/zensical.md",
-      "reference/tools/tombi.md",
-      "reference/tools/biome.md",
-      "reference/tools/shellcheck.md",
-      "reference/tools/gitleaks.md",
-    ] },
-    { "Checks and automation" = [
-      "reference/automation/index.md",
-      "reference/automation/pre-commit-hooks.md",
-      "reference/automation/prek.md",
-      "reference/automation/commitizen.md",
-      "reference/automation/ci-workflow.md",
-      "reference/automation/documentation-workflow.md",
-      "reference/automation/dependabot.md",
-      "reference/automation/dependabot-policy-workflow.md",
-    ] },
-    { "Git settings" = [
-      "reference/git/index.md",
-      "reference/git/gitignore.md",
-      "reference/git/gitattributes.md",
-    ] },
-    { "GitHub repository files" = [
-      "reference/github/index.md",
-      "reference/github/issue-templates.md",
-      "reference/github/bug-report-form.md",
-      "reference/github/feature-request-form.md",
-      "reference/github/pull-request-template.md",
-      "reference/github/codeowners.md",
-      "reference/github/code-of-conduct.md",
-      "reference/github/funding.md",
-    ] },
-  ] },
-  "contributing.md",
 ]
 
 [project.theme]
