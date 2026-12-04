@@ -57,11 +57,19 @@ class Text:
         control = BufferControl(buffer=self.buffer, input_processors=[_InputStyle(suggestion)])
         self.editor = Window(control, height=1, wrap_lines=False)
         frame = Frame(
-            message, bindings, self._control, lambda _: (1, 1), description=description, error=lambda: self.error
+            message,
+            bindings,
+            self._control,
+            lambda _: (1, 1),
+            description=description,
+            error=lambda: self.error,
+            ascii_only=markers.ascii,
         )
         self.layout = Layout(DynamicContainer(frame.container), focused_element=control)
 
-    def _control(self, columns: int, rows: int) -> VSplit:
+    def _control(self, columns: int, rows: int) -> VSplit | Window:
+        if columns == 1:
+            return self.editor
         mark = self.markers.input
         if get_cwidth(mark) + 1 >= columns:
             mark = ">" if self.markers.ascii else "›"

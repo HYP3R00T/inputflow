@@ -3,7 +3,7 @@
 from inputflow import Choice, Session
 
 
-def run() -> None:
-    choices = [Choice("Development", "dev"), Choice("Production", "prod")]
-    target = Session().choose("Deployment target", choices)
-    print(f"Selected target: {target}")
+def run(session: Session) -> None:
+    choices = [Choice("Minimal", "minimal"), Choice("Standard", "standard"), Choice("Full", "full")]
+    template = session.choose("Choose a project template", choices)
+    print(f"Selected template: {template}")

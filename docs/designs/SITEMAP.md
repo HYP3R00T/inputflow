@@ -17,3 +17,12 @@
 - **Summary** — Defines a shared inline prompt frame, state cues, theme customization, and acceptance fixtures for the three prompts.
 - **Review status** — Proposed
 - **Implementation state** — Private frame and color depth implemented. Public theming pending.
+
+## [InputFlow themes and picker presentation](inputflow-themes.md)
+
+- **Date** — 2026-12-04
+- **Author** — hyperoot
+- **Components** — JSON themes, named presets, prompt presentation
+- **Summary** — Defines customizable prompt appearance and shared picker layout with visual acceptance checks.
+- **Review status** — Proposed
+- **Implementation state** — Theme loader and prompt presentation implemented. Preset resources and terminal legibility sign-off pending.

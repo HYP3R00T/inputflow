@@ -9,6 +9,8 @@
 
 Give text input, single choice, and multiple choice a consistent inline appearance. A shared prompt frame sets the layout rules. Themes supply colors, text attributes, and marker overrides. This is follow-on work to the [package foundation](inputflow-package-foundation.md). Named accent presets are proposed for the visual layer.
 
+The private frame and color-depth checkpoint is recorded below. For the proposed public theme release, see [InputFlow themes and picker presentation](inputflow-themes.md) for the public theme API and JSON schema, preset roster, marker behavior, picker geometry, and footer. Its text suggestions remain private. The proposals and fixtures below describe the earlier visual-layer design and its private checkpoint.
+
 ## The Problem
 
 Each prompt currently assembles its own view. As components grow, contributors need consistent rules for where to put labels and hints, how to distinguish states, and what to keep visible when space runs out. Developers also need a usable default and a way to style prompts for their host terminal.

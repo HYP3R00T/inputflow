@@ -3,12 +3,12 @@
 from inputflow import Choice, Session
 
 
-def run() -> None:
+def run(session: Session) -> None:
     choices = [
         Choice("Usage metrics", "metrics"),
         Choice("Scheduled backups", "backups"),
         Choice("Email notifications", "notifications"),
         Choice("Audit log", "audit"),
     ]
-    selected = Session().choose_many("Enable project features", choices, selected=["backups"])
+    selected = session.choose_many("Enable project features", choices)
     print(f"Selected features: {selected}")

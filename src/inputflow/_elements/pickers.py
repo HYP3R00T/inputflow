@@ -46,7 +46,16 @@ class Picker[T, R]:
         self._budget = 1
         self.rows = FormattedTextControl(self._rows, focusable=True, show_cursor=False)
         self.window = Window(self.rows, height=lambda: self._budget, wrap_lines=False)
-        frame = Frame(message, bindings, self._control, self._measure, description=description, count=self._count)
+        frame = Frame(
+            message,
+            bindings,
+            self._control,
+            self._measure,
+            description=description,
+            count=self._count,
+            picker=True,
+            ascii_only=markers.ascii,
+        )
         self.layout = Layout(DynamicContainer(frame.container), focused_element=self.rows)
 
     def _count(self) -> str:
@@ -54,7 +63,7 @@ class Picker[T, R]:
 
     def _marker_widths(self, markers: Markers) -> tuple[int, int]:
         if self.checked is None:
-            return max(get_cwidth(markers.current), get_cwidth(markers.other)), 0
+            return get_cwidth(markers.focus), 0
         return get_cwidth(markers.focus), max(get_cwidth(markers.checked), get_cwidth(markers.unchecked))
 
     def _measure(self, columns: int) -> tuple[int, int]:
@@ -62,7 +71,7 @@ class Picker[T, R]:
             self._columns = columns
             self._profile = self.markers
             focus, state = self._marker_widths(self._profile)
-            if focus + 1 + (state + 1 if state else 0) >= columns:
+            if columns - focus - 1 - (state + 1 if state else 0) < 4:
                 self._profile = COMPACT_ASCII if self.markers.ascii else COMPACT
                 focus, state = self._marker_widths(self._profile)
             if focus + 1 + (state + 1 if state else 0) >= columns:
@@ -71,7 +80,9 @@ class Picker[T, R]:
             self._state_width = state
             self._prefix = focus + 1 + (state + 1 if state else 0)
             self._label_width = max(0, columns - self._prefix)
-            self._wrapped = [wrap(label, self._label_width) or [""] for label in self.labels]
+            self._wrapped = [
+                wrap(label, self._label_width, ">" if self.markers.ascii else "…") or [""] for label in self.labels
+            ]
             self._total_height = sum(map(len, self._wrapped))
         return len(self._wrapped[self.focus]), self._total_height
 
@@ -97,31 +108,27 @@ class Picker[T, R]:
             if fragments:
                 fragments.append(("", "\n"))
             focused = index == self.focus
-            role = "class:focus" if focused else "class:option"
+            role = "class:focused-label" if focused else "class:option"
             if line:
                 fragments.append(("", " " * self._prefix))
             else:
                 if focused:
                     fragments.append(("[SetCursorPosition]", ""))
-                if self.checked is None and self._columns > self._prefix:
-                    marker = self._profile.current if focused else self._profile.other
-                else:
-                    marker = self._profile.focus if focused else ""
-                if get_cwidth(marker) > self._columns:
-                    marker = ">" if self.markers.ascii else "›"
-                fragments.append((role, marker))
+                marker = self._profile.focus if focused else ""
+                fragments.append(("class:focus", marker))
                 if self._label_width:
                     fragments.append(("", " " * (self._focus_width - get_cwidth(marker) + 1)))
                     if self._state_width and self.checked is not None:
                         checked = index in self.checked
                         state = self._profile.checked if checked else self._profile.unchecked
                         fragments.extend([
-                            ("class:selected" if checked else "class:unchecked", state),
+                            ("class:checked-marker" if checked else "class:unchecked", state),
                             ("", " " * (self._state_width - get_cwidth(state) + 1)),
                         ])
             label = self._wrapped[index][line]
             if focused and line + 1 == self._budget and line + 1 < len(self._wrapped[index]):
-                label = clip(label + "…", self._label_width)
+                truncation = ">" if self.markers.ascii else "…"
+                label = clip(label + truncation, self._label_width, truncation)
             fragments.append((role, label))
         return fragments
 

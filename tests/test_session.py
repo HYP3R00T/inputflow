@@ -8,7 +8,7 @@ from prompt_toolkit.data_structures import Size
 from prompt_toolkit.input import create_pipe_input
 from prompt_toolkit.output import DummyOutput
 
-from inputflow import Choice, PromptCancelled, Session
+from inputflow import Choice, PromptCancelled, Session, Theme
 from inputflow._elements.text import Text
 from inputflow._terminal.runner import run
 
@@ -215,8 +215,8 @@ class SessionTests(unittest.TestCase):
             patch.dict("os.environ", {"NO_COLOR": "1"}),
             patch(
                 "inputflow._session.Text",
-                side_effect=lambda *args: Text(
-                    *args, suggestion="my-project", description="Used as the project directory."
+                side_effect=lambda *args, **kwargs: Text(
+                    *args, suggestion="my-project", description="Used as the project directory.", **kwargs
                 ),
             ),
         ):
@@ -228,7 +228,7 @@ class SessionTests(unittest.TestCase):
         self.assertEqual(result, "")
         self.assertEqual(
             self.lines(frames[0])[:4],
-            ["Project name", "Used as the project directory.", "› Example: my-project", "Enter Submit  Esc Cancel"],
+            ["Project name", "Used as the project directory.", "› Example: my-project", "Enter Submit   Esc Cancel"],
         )
         self.assertEqual(self.lines(frames[1])[2], "› field-notes")
         self.assertIn("class:input", frames[1][0][2][2][1])
@@ -251,10 +251,10 @@ class SessionTests(unittest.TestCase):
         self.assertEqual(result, "field-notes")
         self.assertEqual(
             self.lines(frames[2])[:5],
-            ["Project name", "› field notes", "Use hyphens instead of", "spaces.", "Enter Submit  Esc Cancel"],
+            ["Project name", "› field notes", "Use hyphens instead of", "spaces.", "Enter Submit   Esc Cancel"],
         )
         self.assertEqual(frames[1][1], frames[2][1])
-        self.assertEqual(self.lines(frames[3])[2], "Enter Submit  Esc Cancel")
+        self.assertEqual(self.lines(frames[3])[2], "Enter Submit   Esc Cancel")
 
     def test_compact_single_choice_with_remapped_navigation(self):
         choices = [Choice("Development", "dev"), Choice("Preview environment", "preview"), Choice("Production", "prod")]
@@ -270,11 +270,11 @@ class SessionTests(unittest.TestCase):
             self.lines(frames[1]),
             [
                 "Deployment target",
-                "○ Development",
-                "● Preview environment",
-                "○ Production",
-                "k Up  ↓ Down  Enter Choose",
-                "Esc Cancel",
+                "  Development",
+                "› Preview environment",
+                "  Production",
+                "Enter Select",
+                "k Up   ↓ Down   Esc Cancel",
             ],
         )
 
@@ -284,8 +284,9 @@ class SessionTests(unittest.TestCase):
         frames = []
         result, _ = self.drive(
             lambda: Session().choose_many("Enable features", choices, selected=[2, 14]),
-            (b"\x1b[B" * 11, Size(6, 28), b"\r"),
+            (b"\x1b[B" * 11, Size(6, 28), Size(1, 20), Size(24, 80), b"\r"),
             frames=frames,
+            size=Size(24, 80),
         )
         self.assertEqual(result, [2, 14])
         self.assertEqual(
@@ -296,9 +297,83 @@ class SessionTests(unittest.TestCase):
                 "› [ ] Option 12 needs an",
                 "      extra line",
                 "2 selected",
-                "Space Toggle  Enter Confirm",
+                "Space Toggle   Enter Confirm",
             ],
         )
+
+        self.assertEqual(self.lines(frames[3]), ["› [ ] Option 12…"])
+        self.assertIn("  › [ ] Option 12 needs an extra line", self.lines(frames[4]))
+
+    def test_picker_frames_match_design_at_both_widths(self):
+        session = Session()
+        choices = [Choice(name, name) for name in ("Minimal", "Standard", "Full")]
+        features = [
+            Choice(name, name) for name in ("Usage metrics", "Scheduled backups", "Email notifications", "Audit log")
+        ]
+        for width in (80, 32):
+            with self.subTest(width=width):
+                size = Size(24, width)
+                navigation = "↑↓ Move   Esc Cancel"
+                single_help = (
+                    ["  Enter Select   " + navigation] if width == 80 else ["  Enter Select", "  " + navigation]
+                )
+                multi_help = (
+                    ["  Space Toggle   Enter Confirm   " + navigation]
+                    if width == 80
+                    else ["  Space Toggle   Enter Confirm", "  " + navigation]
+                )
+                frames = []
+                result, _ = self.drive(
+                    lambda: session.choose("Choose a project template", choices),
+                    (b"\x1b[B", b"\r"),
+                    size=size,
+                    frames=frames,
+                )
+                self.assertEqual(result, "Standard")
+                self.assertEqual(
+                    self.lines(frames[1])[: 6 + len(single_help)],
+                    ["Choose a project template", "", "    Minimal", "  › Standard", "    Full", "", *single_help],
+                )
+                frames.clear()
+                result, _ = self.drive(
+                    lambda: session.choose_many("Enable project features", features),
+                    (b"\x1b[B", b" ", b"\x1b[B", b"\r"),
+                    size=size,
+                    frames=frames,
+                )
+                expected = [
+                    "Enable project features",
+                    "",
+                    "    [ ] Usage metrics",
+                    "  › [ ] Scheduled backups",
+                    "    [ ] Email notifications",
+                    "    [ ] Audit log",
+                    "",
+                    "  0 selected",
+                    *multi_help,
+                ]
+                self.assertEqual(self.lines(frames[1])[: len(expected)], expected)
+                expected[3] = "  › [x] Scheduled backups"
+                expected[7] = "  1 selected"
+                self.assertEqual(self.lines(frames[2])[: len(expected)], expected)
+                self.assertIn("    [x] Scheduled backups", self.lines(frames[3]))
+                self.assertEqual(result, ["Scheduled backups"])
+
+    def test_custom_input_marker_validation_and_resize(self):
+        theme = Theme.from_mapping({"version": 1, "markers": {"input": "界"}})
+        frames = []
+        result, _ = self.drive(
+            lambda: Session(theme=theme).text("Name", validate=lambda value: None if value == "ab" else "Try again"),
+            (b"a", b"\r", Size(6, 3), b"b", b"\r"),
+            size=Size(24, 80),
+            frames=frames,
+        )
+        self.assertEqual(result, "ab")
+        self.assertEqual(self.lines(frames[1])[1], "界 a")
+        self.assertEqual(self.lines(frames[2])[2], "Try again")
+        self.assertEqual(frames[1][1], frames[2][1])
+        self.assertTrue(self.lines(frames[3])[1].startswith("›"))
+        self.assertNotIn("Try again", self.lines(frames[4]))
 
     def test_legacy_background_stays_on_input_cells(self):
         frames = []
@@ -319,15 +394,17 @@ class SessionTests(unittest.TestCase):
         frames = []
         with patch(
             "inputflow._session.Text",
-            side_effect=lambda *args: Text(*args, suggestion="path\x1b\nend", description="description\x1b\nend"),
+            side_effect=lambda *args, **kwargs: Text(
+                *args, suggestion="path\x1b\nend", description="description\x1b\nend", **kwargs
+            ),
         ):
             self.drive(lambda: Session().text("Name"), b"\r", frames=frames)
         self.assertEqual(self.lines(frames[0])[1:3], [r"description\x1b\nend", r"› Example: path\x1b\nend"])
 
-    def test_one_column_text_keeps_its_input_cue(self):
+    def test_one_column_text_reserves_cell_for_editor(self):
         frames = []
         result, _ = self.drive(lambda: Session().text("Name"), b"a\r", size=Size(1, 1), frames=frames)
-        self.assertEqual(self.lines(frames[0]), ["›"])
+        self.assertEqual(self.lines(frames[0]), [""])
         self.assertEqual(result, "a")
 
     def test_compact_multiple_choice_keeps_focus_and_checkmarks_separate(self):
@@ -355,7 +432,7 @@ class SessionTests(unittest.TestCase):
                 "› [ ] Background backups",
                 "  [x] Alerts",
                 "2 selected",
-                "Space Toggle  Enter Confirm",
+                "Space Toggle   Enter Confirm",
             ],
         )
         self.assertEqual(

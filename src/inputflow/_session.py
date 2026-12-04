@@ -6,7 +6,7 @@ from ._elements.pickers import Picker, preselect
 from ._elements.text import Text
 from ._terminal.keys import MULTI_KEYS, PICKER_KEYS, TEXT_KEYS, resolve_keys
 from ._terminal.runner import run
-from ._theme import resolve_style
+from ._themes import Theme, resolve_style, session_theme
 from ._types import Choice
 
 
@@ -16,9 +16,11 @@ class Session:
     def __init__(
         self,
         *,
+        theme: str | Theme | None = None,
         keys: Mapping[str, str] | None = None,
         style: Mapping[str, str] | None = None,
     ) -> None:
+        self._theme = session_theme(theme)
         self._keys = dict(keys or {})
         self._style = dict(style or {})
 
@@ -31,7 +33,7 @@ class Session:
         text: bool = False,
     ) -> tuple[dict[str, str], Style]:
         bindings = resolve_keys(defaults, self._keys, keys, text=text)
-        return bindings, resolve_style(self._style, style)
+        return bindings, resolve_style(self._theme, self._style, style)
 
     def choose[T](
         self,
@@ -45,7 +47,13 @@ class Session:
         if not options:
             raise ValueError("A picker requires at least one choice")
         bindings, theme = self._settings(PICKER_KEYS, keys, style)
-        return run(Picker(message, options, None, lambda focus, _: options[focus].value, bindings), bindings, theme)
+        return run(
+            Picker(
+                message, options, None, lambda focus, _: options[focus].value, bindings, markers=self._theme._markers
+            ),
+            bindings,
+            theme,
+        )
 
     def choose_many[T](
         self,
@@ -63,7 +71,12 @@ class Session:
         bindings, theme = self._settings(MULTI_KEYS, keys, style)
         return run(
             Picker(
-                message, options, checked, lambda _, rows: [options[index].value for index in sorted(rows)], bindings
+                message,
+                options,
+                checked,
+                lambda _, rows: [options[index].value for index in sorted(rows)],
+                bindings,
+                markers=self._theme._markers,
             ),
             bindings,
             theme,
@@ -81,5 +94,5 @@ class Session:
         if "\n" in default or "\r" in default:
             raise ValueError("A single-line default cannot contain line breaks")
         bindings, theme = self._settings(TEXT_KEYS, keys, style, text=True)
-        element = Text(message, default, validate, bindings)
+        element = Text(message, default, validate, bindings, markers=self._theme._markers)
         return run(element, bindings, theme, edit_bindings=element.add_editing_bindings)
