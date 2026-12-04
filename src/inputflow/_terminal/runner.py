@@ -1,12 +1,14 @@
+import os
 import sys
 from collections.abc import Callable, Mapping
 from threading import Lock
 
-from prompt_toolkit.application import Application
+from prompt_toolkit.application import Application, get_app_session
 from prompt_toolkit.input import Input
 from prompt_toolkit.key_binding import KeyBindings
 from prompt_toolkit.key_binding.key_processor import KeyPressEvent
-from prompt_toolkit.output import Output
+from prompt_toolkit.output import ColorDepth, Output
+from prompt_toolkit.output.vt100 import Vt100_Output
 from prompt_toolkit.styles import Style
 
 from .._prompt import Element, Submit
@@ -20,6 +22,20 @@ def _interactive() -> bool:
         return all(stream is not None and not stream.closed and stream.isatty() for stream in (sys.stdin, sys.stdout))
     except OSError, ValueError:
         return False
+
+
+def color_depth(output: Output) -> ColorDepth:
+    explicit = ColorDepth.from_env()
+    if explicit is not None:
+        return explicit
+    default = output.get_default_color_depth()
+    if (
+        isinstance(output, Vt100_Output)
+        and default == ColorDepth.DEPTH_8_BIT
+        and os.environ.get("COLORTERM", "").lower() in {"truecolor", "24bit"}
+    ):
+        return ColorDepth.TRUE_COLOR
+    return default
 
 
 def _bind[T](bindings: KeyBindings, key: str, action: str, element: Element[T]) -> None:
@@ -58,6 +74,7 @@ def run[T](
             _bind(bindings, key, action, element)
         _bind(bindings, "c-c", "interrupt", element)
         _bind(bindings, "<sigint>", "interrupt", element)
+        output = output if output is not None else get_app_session().output
         app: Application[T] = Application(
             layout=element.layout,
             key_bindings=bindings,
@@ -66,6 +83,7 @@ def run[T](
             erase_when_done=True,
             input=input,
             output=output,
+            color_depth=color_depth(output),
         )
         return app.run(set_exception_handler=False)
     finally:

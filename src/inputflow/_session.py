@@ -29,9 +29,9 @@ class Session:
         style: Mapping[str, str] | None,
         *,
         text: bool = False,
-    ) -> tuple[dict[str, str], Style, str]:
-        bindings, hint = resolve_keys(defaults, self._keys, keys, text=text)
-        return bindings, resolve_style(self._style, style), hint
+    ) -> tuple[dict[str, str], Style]:
+        bindings = resolve_keys(defaults, self._keys, keys, text=text)
+        return bindings, resolve_style(self._style, style)
 
     def choose[T](
         self,
@@ -44,8 +44,8 @@ class Session:
         options = tuple(choices)
         if not options:
             raise ValueError("A picker requires at least one choice")
-        bindings, theme, hint = self._settings(PICKER_KEYS, keys, style)
-        return run(Picker(message, options, None, lambda focus, _: options[focus].value, hint), bindings, theme)
+        bindings, theme = self._settings(PICKER_KEYS, keys, style)
+        return run(Picker(message, options, None, lambda focus, _: options[focus].value, bindings), bindings, theme)
 
     def choose_many[T](
         self,
@@ -60,9 +60,11 @@ class Session:
         if not options:
             raise ValueError("A picker requires at least one choice")
         checked = preselect(options, selected)
-        bindings, theme, hint = self._settings(MULTI_KEYS, keys, style)
+        bindings, theme = self._settings(MULTI_KEYS, keys, style)
         return run(
-            Picker(message, options, checked, lambda _, rows: [options[index].value for index in sorted(rows)], hint),
+            Picker(
+                message, options, checked, lambda _, rows: [options[index].value for index in sorted(rows)], bindings
+            ),
             bindings,
             theme,
         )
@@ -78,6 +80,6 @@ class Session:
     ) -> str:
         if "\n" in default or "\r" in default:
             raise ValueError("A single-line default cannot contain line breaks")
-        bindings, theme, hint = self._settings(TEXT_KEYS, keys, style, text=True)
-        element = Text(message, default, validate, hint)
+        bindings, theme = self._settings(TEXT_KEYS, keys, style, text=True)
+        element = Text(message, default, validate, bindings)
         return run(element, bindings, theme, edit_bindings=element.add_editing_bindings)

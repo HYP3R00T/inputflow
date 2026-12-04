@@ -1,37 +1,80 @@
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 
 from prompt_toolkit.buffer import Buffer
 from prompt_toolkit.document import Document
+from prompt_toolkit.formatted_text import StyleAndTextTuples
 from prompt_toolkit.key_binding import KeyBindings
 from prompt_toolkit.key_binding.key_processor import KeyPressEvent
 from prompt_toolkit.keys import Keys
-from prompt_toolkit.layout import HSplit, Layout, Window
+from prompt_toolkit.layout import DynamicContainer, Layout, VSplit, Window
 from prompt_toolkit.layout.controls import BufferControl, FormattedTextControl
+from prompt_toolkit.layout.processors import Processor, Transformation, TransformationInput
+from prompt_toolkit.utils import get_cwidth
 
-from .._presentation.layout import plain
+from .._presentation.layout import Frame, clip, plain
+from .._presentation.markers import UNICODE, Markers
 from .._prompt import Continue, Submit
 
 
+class _InputStyle(Processor):
+    def __init__(self, suggestion: str) -> None:
+        self.suggestion = plain(suggestion)
+
+    def apply_transformation(self, transformation_input: TransformationInput) -> Transformation:
+        ti = transformation_input
+        if not ti.document.text and self.suggestion:
+            return Transformation([("class:suggestion", clip(f"Example: {self.suggestion}", ti.width))])
+        fragments: StyleAndTextTuples = []
+        for fragment in ti.fragments:
+            style = "class:input " + fragment[0]
+            if len(fragment) == 3:
+                fragments.append((style, fragment[1], fragment[2]))
+            else:
+                fragments.append((style, fragment[1]))
+        return Transformation(fragments)
+
+
 class Text:
-    def __init__(self, message: str, default: str, validate: Callable[[str], str | None] | None, hint: str) -> None:
+    def __init__(
+        self,
+        message: str,
+        default: str,
+        validate: Callable[[str], str | None] | None,
+        bindings: Mapping[str, str],
+        *,
+        suggestion: str = "",
+        description: str = "",
+        markers: Markers = UNICODE,
+    ) -> None:
         self.error = ""
         self.validate = validate
+        self.markers = markers
         self.buffer = Buffer(
             document=Document(default, cursor_position=len(default)),
             on_text_changed=self._edited,
         )
-        control = BufferControl(buffer=self.buffer)
-        self.layout = Layout(
-            HSplit([
-                Window(FormattedTextControl([("class:message", plain(message))]), height=1),
-                Window(control, style="class:input", height=1, wrap_lines=False),
+        control = BufferControl(buffer=self.buffer, input_processors=[_InputStyle(suggestion)])
+        self.editor = Window(control, height=1, wrap_lines=False)
+        frame = Frame(
+            message, bindings, self._control, lambda _: (1, 1), description=description, error=lambda: self.error
+        )
+        self.layout = Layout(DynamicContainer(frame.container), focused_element=control)
+
+    def _control(self, columns: int, rows: int) -> VSplit:
+        mark = self.markers.input
+        if get_cwidth(mark) + 1 >= columns:
+            mark = ">" if self.markers.ascii else "›"
+        prefix = mark + " " if columns > 2 else mark
+        return VSplit(
+            [
                 Window(
-                    FormattedTextControl(lambda: [("class:error", self.error)]), height=lambda: int(bool(self.error))
+                    FormattedTextControl([("class:focus", mark), ("", prefix[len(mark) :])]), width=get_cwidth(prefix)
                 ),
-                Window(FormattedTextControl([("class:hint", hint)]), height=1),
-            ]),
-            focused_element=control,
+                self.editor,
+            ],
+            padding=0,
+            height=1,
         )
 
     def _edited(self, buffer: Buffer) -> None:

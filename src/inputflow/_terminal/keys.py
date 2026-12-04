@@ -6,13 +6,6 @@ PICKER_KEYS = TEXT_KEYS | {"move_up": "up", "move_down": "down"}
 MULTI_KEYS = PICKER_KEYS | {"toggle_selection": "space"}
 _KEY_NAMES = {"enter", "escape", "up", "down", "left", "right", "space", "tab", "backtab"}
 _TEXT_KEYS = {"enter", "escape", "tab", "backtab"}
-_LABELS = {
-    "submit": "submit",
-    "cancel": "cancel",
-    "move_up": "up",
-    "move_down": "down",
-    "toggle_selection": "toggle",
-}
 _ALIASES = {"esc": "escape", "return": "enter", " ": "space", "c-m": "enter", "c-i": "tab"}
 
 
@@ -22,7 +15,7 @@ def resolve_keys(
     keys: Mapping[str, str] | None,
     *,
     text: bool = False,
-) -> tuple[dict[str, str], str]:
+) -> dict[str, str]:
     local_keys = dict(keys or {})
     for action in session_keys.keys() - MULTI_KEYS.keys() | (local_keys.keys() - defaults.keys()):
         raise ValueError(f"Unsupported prompt action: {action!r}")
@@ -37,5 +30,4 @@ def resolve_keys(
             raise ValueError(f"Key {key!r} conflicts between {used[key]!r} and {action!r}")
         used[key] = action
         resolved[action] = key
-    hint = "  ".join(f"{key}: {_LABELS[action]}" for action, key in resolved.items())
-    return resolved, hint
+    return resolved

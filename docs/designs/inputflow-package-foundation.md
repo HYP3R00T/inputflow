@@ -187,7 +187,7 @@ cd "$scratch"
 
 - Choose **Text input**. Submit a blank project name and verify that validation keeps the prompt open. Enter a name and verify the printed result and return to the menu.
 - Choose **Single choice**. Select a deployment target and verify the printed value and return to the menu.
-- Choose **Multiple choice**. Check that the toggle hint shows `s`, Space leaves selections unchanged, and focus and selection remain distinguishable. Navigate beyond the initial viewport, shrink the terminal, and verify that the focused option stays visible. Press Esc and verify the menu still accepts input and earlier output survives.
+- Choose **Multiple choice**. Check that the toggle hint shows Space, that Space changes the focused option’s selection, and that moving focus preserves the checked set. Press Esc and verify the menu still accepts input and earlier output survives. The visual-layer resize fixture covers a list longer than the viewport.
 - Repeat a prompt with Ctrl+C and verify the demo exits with status 130 and returns terminal control. The unit suite covers validator exceptions and session reuse after interrupted prompts.
 
 ## Implementation verification
