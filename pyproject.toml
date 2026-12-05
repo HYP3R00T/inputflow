@@ -1,11 +1,27 @@
 [project]
 name = "inputflow"
 version = "0.1.0"
-description = "Interactive terminal prompts, pickers, and progress displays for Python CLIs."
+description = "Interactive text prompts and single- and multiple-choice pickers for Python CLIs."
 readme = "README.md"
 requires-python = ">=3.14"
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [{ name = "hyperoot", email = "hyperoot.tech@proton.me" }]
+keywords = ["cli", "interactive", "picker", "prompt", "terminal"]
+classifiers = [
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.14",
+  "Topic :: Software Development :: Libraries :: Python Modules",
+  "Typing :: Typed",
+]
 dependencies = ["prompt-toolkit>=3.0.52,<4"]
+
+[project.urls]
+Documentation = "https://hyp3r00t.github.io/inputflow/"
+Issues = "https://github.com/HYP3R00T/inputflow/issues"
+Repository = "https://github.com/HYP3R00T/inputflow"
 
 [build-system]
 requires = ["uv_build>=0.13.10,<0.14.0"]
